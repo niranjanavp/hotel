@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        /* Hide pages by default */
+        .page.hidden {
+            display: none;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        header .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        header nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+        header nav a {
+            text-decoration: none;
+            color: #374151;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        header nav a:hover, header nav a.active {
+            color: #4f46e5;
+        }
+        
+        /* Buttons */
+        .btn {
+            background-color: #4f46e5;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            display: inline-block;
+        }
+        .btn:hover {
+            background-color: #4338ca;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 6rem 2rem;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(https://placehold.co/1200x600/6366f1/ffffff?text=Grand+Hotel) no-repeat center center/cover;
+            color: white;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .hero .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        /* Features Section */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Rooms Section */
+        .rooms-section {
+            padding: 4rem 2rem;
+        }
+        .rooms-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        .room-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            text-align: center;
+        }
+        .room-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .room-card h3 { margin: 1rem 0 0.5rem; }
+        .room-card p { margin: 0 1rem 1rem; color: #6b7280; }
+        .room-card .price { display: block; font-weight: 600; margin-bottom: 1rem; }
+        .room-card .btn { margin-bottom: 1.5rem; }
+
+        /* Generic Form Container */
+        .form-container {
+            max-width: 500px;
+            margin: 4rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .form-container h1, .form-container h2 { text-align: center; }
+        .input-group { margin-bottom: 1.5rem; }
+        .input-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            box-sizing: border-box;
+        }
+        .form-container button { width: 100%; }
+        .form-container p { text-align: center; margin-top: 1.5rem; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background-color: #e5e7eb;
+            color: #4b5563;
+        }
+
+        /* Booking page specific styles from original file */
+        @keyframes fade-in-out {
+            0%, 100% { opacity: 0; transform: translateY(20px); }
+            10%, 90% { opacity: 1; transform: translateY(0); }
+        }
+        .toast { animation: fade-in-out 4s ease-in-out forwards; }
+        input[type="date"]:required:invalid::-webkit-datetime-edit { color: transparent; }
+        input[type="date"]:focus::-webkit-datetime-edit { color: black !important; }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header>
+        <div class="logo">🏨 Hotel Management</div>
+        <nav>
+            <ul>
+                <li><a data-target="home-page" class="active">Home</a></li>
+                <li><a data-target="rooms-page">Rooms</a></li>
+                <li><a data-target="booking-page">Booking</a></li>
+                <li><a data-target="admin-page">Admin</a></li>
+                <li><a data-target="contact-page">Contact</a></li>
+                <li><a data-target="signin-page">Sign In</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Home Page Content -->
+        <div id="home-page" class="page">
+            <section class="hero">
+                <h1>Welcome to Our Hotel</h1>
+                <p>Enjoy luxury and comfort with our world-class hospitality.</p>
+                <div class="btn-container">
+                    <a data-target="rooms-page" class="btn nav-link">Explore Rooms</a>
+                    <a data-target="booking-page" class="btn nav-link">Book Now</a>
+                </div>
+            </section>
+            <section class="features">
+                <div class="feature-card">
+                    <h2>✨ Luxury Rooms</h2>
+                    <p>Well-furnished, air-conditioned rooms with modern facilities for your comfort.</p>
+                </div>
+                <div class="feature-card">
+                    <h2>🍽️ Restaurant</h2>
+                    <p>Delicious cuisines prepared by our top chefs, available all day.</p>
+                </div>
+                <div class="feature-card">
+                    <h2>🛎️ 24/7 Service</h2>
+                    <p>Friendly staff always available to ensure your stay is pleasant.</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Rooms Page Content -->
+        <div id="rooms-page" class="page hidden">
+            <section class="rooms-section">
+                <h2 class="text-3xl font-bold text-center mb-8">Our Rooms</h2>
+                <div class="rooms-container">
+                    <div class="room-card">
+                        <img src="https://placehold.co/400x250/a5b4fc/ffffff?text=Single+Room" alt="Single Room">
+                        <h3>Single Room</h3>
+                        <p>Perfect for solo travelers. Cozy and affordable.</p>
+                        <span class="price">₹1500 / Night</span>
+                        <a data-target="booking-page" class="btn nav-link">Book Now</a>
+                    </div>
+                    <div class="room-card">
+                        <img src="https://placehold.co/400x250/818cf8/ffffff?text=Double+Room" alt="Double Room">
+                        <h3>Double Room</h3>
+                        <p>Comfortable for two guests with modern amenities.</p>
+                        <span class="price">₹2500 / Night</span>
+                        <a data-target="booking-page" class="btn nav-link">Book Now</a>
+                    </div>
+                    <div class="room-card">
+                        <img src="https://placehold.co/400x250/6366f1/ffffff?text=Deluxe+Room" alt="Deluxe Room">
+                        <h3>Deluxe Room</h3>
+                        <p>Spacious and luxurious with premium facilities.</p>
+                        <span class="price">₹4000 / Night</span>
+                        <a data-target="booking-page" class="btn nav-link">Book Now</a>
+                    </div>
+                    <div class="room-card">
+                        <img src="https://placehold.co/400x250/4f46e5/ffffff?text=Suite" alt="Suite">
+                        <h3>Suite</h3>
+                        <p>Exclusive suite for a lavish and royal stay.</p>
+                        <span class="price">₹7000 / Night</span>
+                        <a data-target="booking-page" class="btn nav-link">Book Now</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Booking Page Content -->
+        <div id="booking-page" class="page hidden">
+             <div class="min-h-screen flex flex-col items-center justify-center p-4">
+                <div class="w-full max-w-4xl mx-auto">
+                    <header class="text-center mb-10">
+                        <h1 class="text-4xl md:text-5xl font-bold text-gray-900">Hotel Booking</h1>
+                        <p class="mt-2 text-lg text-gray-600">Your seamless booking experience starts here.</p>
+                    </header>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                        <div class="bg-white p-8 rounded-2xl shadow-lg">
+                            <h2 class="text-2xl font-bold mb-6 text-gray-800">Make a Reservation</h2>
+                            <form id="bookingForm" class="space-y-6">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                                    <input type="text" id="name" name="name" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., John Doe">
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                                    <input type="email" id="email" name="email" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., john.doe@example.com">
+                                </div>
+                                <div>
+                                    <label for="roomType" class="block text-sm font-medium text-gray-700">Room Type</label>
+                                    <select id="roomType" name="roomType" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <option>Single Room</option>
+                                        <option>Double Room</option>
+                                        <option>Deluxe Room</option>
+                                        <option>Suite</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="checkin" class="block text-sm font-medium text-gray-700">Check-in Date</label>
+                                        <input type="date" id="checkin" name="checkin" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label for="checkout" class="block text-sm font-medium text-gray-700">Check-out Date</label>
+                                        <input type="date" id="checkout" name="checkout" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-105 shadow-md">
+                                    Confirm Booking
+                                </button>
+                            </form>
+                        </div>
+                        <div class="bg-white p-8 rounded-2xl shadow-lg">
+                            <h2 class="text-2xl font-bold mb-6 text-gray-800">Current Bookings</h2>
+                            <div id="bookingsListContainer" class="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                                <div id="loadingState" class="text-center py-8">
+                                    <p class="text-gray-500">Loading bookings...</p>
+                                </div>
+                                <div id="emptyState" class="hidden text-center py-8 px-4 border-2 border-dashed border-gray-200 rounded-lg">
+                                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2z" /></svg>
+                                    <h3 class="mt-2 text-sm font-medium text-gray-900">No bookings yet</h3>
+                                    <p class="mt-1 text-sm text-gray-500">Get started by making a reservation.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Page Content -->
+        <div id="admin-page" class="page hidden">
+            <div class="form-container">
+                <h1 class="text-2xl font-bold text-center">Admin Dashboard</h1>
+                <p class="text-center my-4">Welcome, Admin! Manage hotel operations here.</p>
+                <div class="flex flex-col gap-4">
+                     <div class="p-4 border rounded-lg text-center">
+                        <h2 class="font-bold">📋 Manage Bookings</h2>
+                        <p>View and update customer bookings.</p>
+                        <a data-target="booking-page" class="btn mt-2 nav-link">Go</a>
+                    </div>
+                    <div class="p-4 border rounded-lg text-center">
+                        <h2 class="font-bold">🛏️ Manage Rooms</h2>
+                        <p>Add, edit, or remove room details.</p>
+                        <a data-target="rooms-page" class="btn mt-2 nav-link">Go</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Page Content -->
+        <div id="contact-page" class="page hidden">
+             <div class="form-container">
+                <h1 class="text-2xl font-bold">Contact Us</h1>
+                <p class="my-4">We’d love to hear from you! Fill out the form below to get in touch.</p>
+                <form>
+                    <div class="input-group">
+                        <label for="contact-name">Full Name</label>
+                        <input type="text" id="contact-name" placeholder="Enter your name" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="contact-email">Email</label>
+                        <input type="email" id="contact-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" placeholder="Enter your message" required rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn">Send Message</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sign In Page Content -->
+        <div id="signin-page" class="page hidden">
+            <div class="form-container">
+                <h2 class="text-xl font-bold">Sign In</h2>
+                <form>
+                    <div class="input-group">
+                        <label for="signin-email">Email</label>
+                        <input type="email" id="signin-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="signin-password">Password</label>
+                        <input type="password" id="signin-password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn">Sign In</button>
+                </form>
+                <p>Don’t have an account? <a data-target="register-page" class="text-indigo-600 hover:underline nav-link">Create one</a></p>
+            </div>
+        </div>
+        
+        <!-- Register Page Content -->
+        <div id="register-page" class="page hidden">
+            <div class="form-container">
+                <h2 class="text-xl font-bold">Create an Account</h2>
+                 <form class="register-form">
+                    <div class="input-group">
+                        <label for="register-name">Full Name</label>
+                        <input type="text" id="register-name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="register-email">Email Address</label>
+                        <input type="email" id="register-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" placeholder="Enter your password" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="confirm">Confirm Password</label>
+                        <input type="password" id="confirm" name="confirm" placeholder="Re-enter your password" required>
+                    </div>
+                    <button type="submit" class="btn">Register</button>
+                </form>
+                <p>Already have an account? <a data-target="signin-page" class="text-indigo-600 hover:underline nav-link">Sign In</a></p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Hotel Management System. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Message Toast Notification -->
+    <div id="messageToast" class="fixed bottom-5 right-5 z-50"></div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4">
+            <div class="sm:flex sm:items-start">
+                 <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                    <svg class="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                </div>
+                <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Cancel Booking</h3>
+                    <p class="text-sm text-gray-500 mt-2">Are you sure you want to cancel this booking? This action cannot be undone.</p>
+                </div>
+            </div>
+            <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
+                <button id="confirmCancelBtn" type="button" class="w-full justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 sm:w-auto sm:text-sm">Yes, Cancel</button>
+                <button id="closeModalBtn" type="button" class="mt-3 w-full justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:w-auto sm:text-sm">No, Keep It</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // --- Navigation Logic ---
+        const navLinks = document.querySelectorAll('nav a, .nav-link');
+        const pages = document.querySelectorAll('.page');
+        const mainNavLinks = document.querySelectorAll('header nav a');
+
+        const showPage = (pageId) => {
+            pages.forEach(page => {
+                page.classList.add('hidden');
+            });
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.remove('hidden');
+            }
+            
+            mainNavLinks.forEach(link => {
+                link.classList.remove('active');
+                if(link.dataset.target === pageId) {
+                    link.classList.add('active');
+                }
+            });
+        };
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = e.currentTarget.dataset.target;
+                showPage(targetId);
+            });
+        });
+
+        // --- Booking App Logic (from script.js) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Configuration ---
+            const API_BASE_URL = 'http://localhost:3000';
+
+            // --- DOM Elements ---
+            const bookingForm = document.getElementById('bookingForm');
+            const bookingsListContainer = document.getElementById('bookingsListContainer');
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            const messageToast = document.getElementById('messageToast');
+            const confirmationModal = document.getElementById('confirmationModal');
+            const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const checkinInput = document.getElementById('checkin');
+            const checkoutInput = document.getElementById('checkout');
+            
+            let bookingIdToCancel = null;
+
+            // --- UI Helper Functions ---
+            const renderBookings = (bookings) => {
+                if(!loadingState || !bookingsListContainer) return; // Guard clause
+                loadingState.classList.add('hidden');
+                bookingsListContainer.querySelectorAll('.booking-item').forEach(item => item.remove());
+
+                if (!bookings || bookings.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                    bookings.forEach(b => {
+                        const checkinDate = new Date(b.checkin_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+                        const checkoutDate = new Date(b.checkout_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+
+                        const card = document.createElement('div');
+                        card.className = 'booking-item bg-gray-50 p-4 rounded-lg border border-gray-200 flex justify-between items-center';
+                        card.innerHTML = `
+                            <div class="flex-grow">
+                                <p class="font-bold text-gray-800">${b.name}</p>
+                                <p class="text-sm text-gray-600">${b.email}</p>
+                                <p class="text-sm font-semibold text-indigo-600 mt-1">${b.room_type || 'N/A'}</p>
+                                <p class="text-sm text-gray-500 mt-2">${checkinDate} &rarr; ${checkoutDate}</p>
+                            </div>
+                            <button data-id="${b.id}" class="cancel-btn flex-shrink-0 text-red-500 hover:text-red-700 font-medium py-1 px-3 rounded-md hover:bg-red-100">Cancel</button>
+                        `;
+                        bookingsListContainer.appendChild(card);
+                    });
+                }
+            };
+            
+            const showMessage = (message, isError = false) => {
+                const toast = document.createElement('div');
+                toast.className = `toast ${isError ? 'bg-red-500' : 'bg-green-500'} text-white font-bold py-2 px-4 rounded-lg shadow-lg`;
+                toast.innerText = message;
+                messageToast.innerHTML = '';
+                messageToast.appendChild(toast);
+            };
+
+            const showConfirmationModal = (bookingId) => {
+                bookingIdToCancel = bookingId;
+                confirmationModal.classList.remove('hidden');
+            };
+
+            const hideConfirmationModal = () => {
+                bookingIdToCancel = null;
+                confirmationModal.classList.add('hidden');
+            };
+
+            // --- API Calls ---
+            const fetchBookings = async () => {
+                console.log("CLIENT LOG: Attempting to fetch bookings...");
+                try {
+                    const response = await fetch(`${API_BASE_URL}/bookings`);
+                    if (!response.ok) {
+                        const errorResult = await response.json().catch(() => ({ message: 'Failed to parse server error.' }));
+                        throw new Error(errorResult.message || 'Failed to load bookings.');
+                    }
+                    const bookings = await response.json();
+                    console.log("CLIENT LOG: Successfully fetched bookings.", bookings);
+                    renderBookings(bookings);
+                } catch (error) {
+                    console.error("CLIENT ERROR: Fetching bookings failed.", error);
+                    showMessage(error.message, true);
+                    if(loadingState) loadingState.classList.add('hidden');
+                    if(emptyState) {
+                        emptyState.classList.remove('hidden');
+                        emptyState.querySelector('h3').innerText = "Could not connect to server";
+                    }
+                }
+            };
+
+            const handleAddBooking = async (event) => {
+                event.preventDefault();
+                const bookingData = {
+                    name: bookingForm.name.value.trim(),
+                    email: bookingForm.email.value.trim(),
+                    room_type: bookingForm.roomType.value,
+                    checkin: bookingForm.checkin.value,
+                    checkout: bookingForm.checkout.value,
+                };
+
+                console.log("CLIENT LOG: Sending booking data to server:", bookingData);
+
+                if (new Date(bookingData.checkout) <= new Date(bookingData.checkin)) {
+                    return showMessage("Check-out date must be after the check-in date.", true);
+                }
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/book`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(bookingData),
+                    });
+                    
+                    const result = await response.json();
+                    if (!response.ok) {
+                         throw new Error(result.message || 'Failed to create booking.');
+                    }
+
+                    console.log("CLIENT LOG: Server responded with success.", result);
+                    showMessage(result.message || 'Booking successful!');
+                    bookingForm.reset();
+                    setMinDates();
+                    fetchBookings();
+                } catch (error) {
+                    console.error("CLIENT ERROR: Adding booking failed.", error);
+                    showMessage(error.message, true);
+                }
+            };
+
+            const handleDeleteBooking = async () => {
+                if (!bookingIdToCancel) return;
+                try {
+                    const response = await fetch(`${API_BASE_URL}/cancel/${bookingIdToCancel}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'Failed to cancel booking.');
+                    showMessage(result.message || "Booking cancelled.");
+                    fetchBookings();
+                } catch (error) {
+                    console.error("CLIENT ERROR: Cancelling booking failed.", error);
+                    showMessage(error.message, true);
+                } finally {
+                    hideConfirmationModal();
+                }
+            };
+            
+            const setMinDates = () => {
+                if(!checkinInput || !checkoutInput) return; // Guard clause
+                const today = new Date().toISOString().split('T')[0];
+                checkinInput.setAttribute('min', today);
+                checkoutInput.setAttribute('min', today);
+            };
+
+            // --- Event Listeners ---
+            if(bookingForm) bookingForm.addEventListener('submit', handleAddBooking);
+            
+            if(bookingsListContainer) {
+                bookingsListContainer.addEventListener('click', (event) => {
+                    const cancelButton = event.target.closest('.cancel-btn');
+                    if (cancelButton) {
+                        showConfirmationModal(cancelButton.dataset.id);
+                    }
+                });
+            }
+            
+            if(checkinInput) {
+                 checkinInput.addEventListener('change', () => {
+                    if (checkoutInput.value && checkoutInput.value < checkinInput.value) {
+                        checkoutInput.value = checkinInput.value;
+                    }
+                    checkoutInput.min = checkinInput.value;
+                });
+            }
+           
+            if(closeModalBtn) closeModalBtn.addEventListener('click', hideConfirmationModal);
+            if(confirmCancelBtn) confirmCancelBtn.addEventListener('click', handleDeleteBooking);
+            
+            // --- Initial Load ---
+            setMinDates();
+            fetchBookings();
+        });
+
+        // Show the home page by default
+        showPage('home-page');
+    </script>
+</body>
+</html>
+
